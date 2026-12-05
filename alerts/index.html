@@ -13,7 +13,22 @@
 
 <script src="/assets/site-shell.js?v=20261108-phone-conversion" defer></script>
 <link rel="stylesheet" href="/assets/email-reveal.css?v=20261108-guarded">
-</head><body><div class="sc-contact-strip"><div class="sc-shell-inner">
+<style>
+.alerts-subscribe{padding:28px 0;background:#e8f4fa;border-bottom:1px solid #c4dfea}
+.alerts-subscribe-panel{display:grid;grid-template-columns:minmax(240px,1fr) minmax(300px,1.15fr);gap:26px;align-items:center}
+.alerts-subscribe h2{margin:0 0 8px;color:#0d3553;font-size:clamp(22px,3vw,29px)}
+.alerts-subscribe p{margin:0;color:#34586e;line-height:1.5}
+.alerts-subscribe form{display:grid;gap:9px}
+.alerts-subscribe-fields{display:flex;gap:9px}
+.alerts-subscribe input[type=email]{min-width:0;flex:1;padding:12px;border:1px solid #9cb8ca;border-radius:7px;font-size:16px;background:#fff;color:#0d3553}
+.alerts-subscribe button{border:0;border-radius:7px;padding:12px 20px;background:#e88d20;color:#09283d;font-weight:800;cursor:pointer}
+.alerts-subscribe button:disabled{opacity:.65;cursor:wait}
+.alerts-subscribe label{display:flex;align-items:flex-start;gap:8px;color:#25465a;font-size:13px;line-height:1.4}
+.alerts-subscribe label input{margin-top:3px}
+.alerts-subscribe .alerts-subscribe-status{min-height:21px;font-size:13px}
+.alerts-subscribe-note{font-size:13px!important}
+@media(max-width:750px){.alerts-subscribe-panel{grid-template-columns:1fr}.alerts-subscribe-fields{flex-wrap:wrap}.alerts-subscribe-fields button{width:100%}}
+</style></head><body><div class="sc-contact-strip"><div class="sc-shell-inner">
 <span>Business IT Support · Clearwater &amp; Pinellas County</span>
 <a href="tel:17276479000" aria-label="Call Suncoast at 727 647 9000">Call (727) 647-9000</a>
 <a href="sms:17276479000" aria-label="Text Suncoast at 727 647 9000">Text (727) 647-9000</a>
@@ -49,6 +64,23 @@
 <h1>Alerts &amp; Insights</h1>
 <p>Practical advice about scams, cybersecurity, and technology issues that affect local businesses. Clear steps you can share with your team.</p>
 </div></div>
+<section class="alerts-subscribe" id="subscribe"><div class="alerts-wrap alerts-subscribe-panel"><div><h2>Subscribe to Suncoast Security Alerts</h2><p>Get updates on new cybersecurity alerts and practical business technology guidance.</p><p class="alerts-subscribe-note"><strong>Setup notice:</strong> We are collecting opt-ins while email delivery is being configured. New email notifications will begin only after activation.</p></div><form id="alerts-subscribe-form" aria-label="Subscribe to Suncoast security alerts"><div class="alerts-subscribe-fields"><input type="email" name="email" autocomplete="email" aria-label="Email address" placeholder="Your email address" maxlength="254" required><button type="submit">Join the list</button></div><label><input type="checkbox" name="consent" required> I agree to receive Suncoast Tech Support security alert emails. I can unsubscribe at any time by contacting <a href="mailto:support@suncoasttechsupport.net">Suncoast support</a>.</label><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px"><p class="alerts-subscribe-status" role="status" aria-live="polite"></p></form></div></section>
+<script>
+(function(){
+ const f=document.getElementById('alerts-subscribe-form');if(!f)return;
+ const btn=f.querySelector('button'),status=f.querySelector('[role=status]');
+ f.addEventListener('submit',async function(ev){
+  ev.preventDefault();if(!f.reportValidity())return;
+  btn.disabled=true;status.textContent='Saving your subscription...';
+  try{
+   const r=await fetch('https://suncoast-alert-subscribe.iammoeskicova0808.workers.dev/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.elements.email.value,consent:f.elements.consent.checked,website:f.elements.website.value})});
+   const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Could not save your email.');
+   status.textContent=data.message;f.reset();
+  }catch(e){status.textContent='Subscription could not be saved. Please try again or contact support.';}
+  finally{btn.disabled=false;}
+ });
+})();
+</script>
 <section class="alerts-section" id="updates"><div class="alerts-wrap">
 <h2>Business security guides</h2>
 <p class="alerts-intro">These articles provide practical business guidance and summaries of publicly reported threats. They are not reports of a confirmed local incident. For developing threats, consult the original research and official advisories linked in each post.</p>
