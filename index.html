@@ -917,18 +917,19 @@ h2{font-size:clamp(29px,3.5vw,43px);line-height:1.16;letter-spacing:-.025em}
       <div class="container sales-contact-grid">
         <div class="sales-contact-intro">
           <h2>Tell us what you need.</h2>
-          <p>Share the problem, your project, or the type of support you're considering. We'll get in touch about the next step.</p>
+          <p>Share the problem, your project, or the type of support you're considering. We reply within one business day to discuss the next step.</p>
           <p class="sales-consult-note"><strong>Free 15-minute consultation:</strong> A conversation—not a technical assessment or repair session. <a href="/services/#consultation">See what's included</a>.</p>
           <p><strong>Call or text:</strong> <a href="tel:17276479000">(727) 647-9000</a></p>
           <p><strong>Email Sales:</strong> <button type="button" class="sc-email-inline" data-email-reveal="sales" aria-label="Show Sales email after verification" title="Show Sales Email">Show Sales Email</button></p>
         </div>
         <div class="sales-contact-form">
           <h3>Request Business IT Help</h3>
-          <p>Tell us briefly what you need. No obligation.</p>
+          <p>Name and email are required. Phone and company name are optional. No obligation.</p>
           <form class="inline-form" id="leadForm" method="POST" action="https://suncoast-lead-form.iammoeskicova0808.workers.dev/">
             <input type="text" name="name" placeholder="Name" aria-label="Name" required>
             <input type="email" name="email" placeholder="Email" aria-label="Email" required>
-            <input type="tel" name="phone" placeholder="Phone" aria-label="Phone">
+            <input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autocomplete="tel">
+            <input type="text" name="company" placeholder="Company name (optional)" aria-label="Company name (optional)" autocomplete="organization" maxlength="160">
             <textarea name="help" placeholder="What do you need help with?" aria-label="What do you need help with?"></textarea>
 
             <input type="hidden" name="lead_source" id="lead_source" value="Website">
@@ -939,11 +940,25 @@ h2{font-size:clamp(29px,3.5vw,43px);line-height:1.16;letter-spacing:-.025em}
             <input type="hidden" name="utm_medium" id="utm_medium" value="">
             <input type="hidden" name="landing_page" id="landing_page" value="">
 
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAACzrFz4NsVodL59R" data-size="compact"></div>
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAACzrFz4NsVodL59R" data-size="compact" data-appearance="interaction-only"></div>
             <button class="btn btn-primary sales-form-submit" id="leadSubmitBtn" type="submit">
               Request IT Help
             </button>
           </form>
+<script>
+(function(){
+  var form=document.getElementById('leadForm');
+  if(!form)return;
+  // Keep company visible in the existing request description forwarded by the intake worker.
+  form.addEventListener('formdata',function(event){
+    var data=event.formData;
+    var company=String(data.get('company')||'').trim();
+    if(!company)return;
+    var help=String(data.get('help')||'');
+    data.set('help','Company: '+company+(help?'\n\n'+help:''));
+  });
+})();
+</script>
         </div>
       </div>
     </section>
