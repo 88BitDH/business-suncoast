@@ -28,6 +28,31 @@
 .sc-article-graphic .scg-check{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#f99b17;color:#062846;font-weight:bold}
 .sc-article-graphic .scg-cta{margin:20px 0 0!important;padding-top:12px;border-top:1px solid #53799a;color:#d7eeff;font-weight:600;font-size:15px}
 @media(max-width:600px){.sc-article-graphic .scg-top{padding:16px 16px 4px}.sc-article-graphic .scg-head{padding:6px 16px 18px}.sc-article-graphic .scg-bottom{padding:16px}.sc-article-graphic .scg-logo{width:90px}}
+
+/* Hero graphic: right column on desktop, below intro on mobile. */
+@media (min-width: 900px){
+  .alerts-hero .alerts-wrap.sc-hero-layout{max-width:1200px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.95fr);align-items:center;column-gap:36px}
+  .sc-hero-copy{min-width:0}
+  .alerts-hero .sc-hero-copy h1{font-size:clamp(36px,4.1vw,54px);max-width:none}
+  .alerts-hero .sc-hero-copy>p{max-width:none}
+}
+.sc-hero-visual{min-width:0}
+.sc-hero-visual .sc-article-graphic{margin:0;max-width:none;width:100%;box-shadow:0 15px 30px rgba(1,13,28,.18)}
+.sc-hero-visual .scg-top{padding:12px 16px 0;gap:10px}
+.sc-hero-visual .scg-logo{width:70px;height:auto;max-width:25%}
+.sc-hero-visual .scg-kicker{font-size:11px;line-height:1.25;letter-spacing:.06em}
+.sc-hero-visual .scg-head{padding:8px 16px 14px}
+.sc-hero-visual h2.scg-title{font-size:clamp(21px,2.5vw,34px);line-height:1.1;margin:0 0 9px;color:#fff}
+.alerts-hero .sc-hero-visual p.scg-sub{font-size:clamp(14px,1.5vw,17px);line-height:1.35;color:#e9f5ff}
+.sc-hero-visual .scg-bottom{padding:13px 16px 15px;border-top-width:3px}
+.sc-hero-visual .scg-bottom ul{gap:7px}
+.sc-hero-visual .scg-bottom li{font-size:14px;line-height:1.3}
+.sc-hero-visual .scg-check{width:22px;height:22px;border-radius:5px}
+.alerts-hero .sc-hero-visual p.scg-cta{font-size:11px;line-height:1.4;margin:12px 0 0;padding-top:9px;color:#d7eeff}
+@media (max-width: 899px){
+  .alerts-hero .alerts-wrap.sc-hero-layout{display:flex;flex-direction:column;align-items:stretch;gap:24px}
+  .sc-hero-visual{width:100%;max-width:560px;margin:0 auto}
+}
 </style></head><body><div class="sc-contact-strip"><div class="sc-shell-inner">
 <span>Business IT Support · Clearwater &amp; Pinellas County</span>
 <a href="tel:17276479000" aria-label="Call Suncoast at 727 647 9000">Call (727) 647-9000</a>
@@ -58,7 +83,7 @@
 <a href="/services/">All Services &amp; FAQs</a>
 </div></details><a href="/managed-it/">Plans</a><a href="/about/">About</a><a href="/reviews/">Reviews</a><a href="/alerts/">Alerts</a><a class="sc-contact-cta" href="/#contact">Get IT Help</a></nav>
 </div></header>
-<main><div class="alerts-hero"><div class="alerts-wrap"><a class="alerts-back" href="/alerts/">← All Alerts &amp; Insights</a><span class="alerts-eyebrow">CYBERSECURITY INSIGHT · INCIDENT RESPONSE</span><h1>CISA updates cyber incident reporting: what small businesses should prepare</h1><p>A clearer incident reporting process helps organizations share useful details when cyber incidents occur.</p></div></div><article class="alerts-article"><div class="alerts-wrap alerts-article-inner"><p class="alerts-byline">By Suncoast Tech Support · Published December 5, 2026 · Small-business cybersecurity</p><figure class="sc-article-graphic" aria-label="Suncoast Tech Support graphic: CISA CYBER INCIDENT REPORTING. Would your business know what to document?"><div class="scg-top"><img class="scg-logo" src="/images/suncoast-logo.png" alt="Suncoast Tech Support — Your Local IT Experts" loading="lazy" width="118" height="118"><div class="scg-kicker">Suncoast Tech Support · CISA Update</div></div><div class="scg-head"><h2 class="scg-title">CISA CYBER INCIDENT REPORTING</h2><p class="scg-sub">Would your business know what to document?</p></div><div class="scg-bottom"><ul><li><span class="scg-check" aria-hidden="true">✓</span>Record incident details</li><li><span class="scg-check" aria-hidden="true">✓</span>Preserve evidence</li><li><span class="scg-check" aria-hidden="true">✓</span>Know who to contact</li></ul><p class="scg-cta">Practical security guidance for Tampa Bay businesses · (727) 647-9000</p></div></figure><p>On <strong>November 9, 2026</strong>, the Cybersecurity and Infrastructure Security Agency (CISA) announced an enhanced online <strong>cyber incident reporting form</strong> available through its Incident Reporting Portal. The redesigned questionnaire seeks more consistent, detailed information to help CISA analyze incidents, connect related activity and prioritize response actions.</p>
+<main><div class="alerts-hero"><div class="alerts-wrap sc-hero-layout"><div class="sc-hero-copy"><a class="alerts-back" href="/alerts/">← All Alerts &amp; Insights</a><span class="alerts-eyebrow">CYBERSECURITY INSIGHT · INCIDENT RESPONSE</span><h1>CISA updates cyber incident reporting: what small businesses should prepare</h1><p>A clearer incident reporting process helps organizations share useful details when cyber incidents occur.</p></div><div class="sc-hero-visual"><figure class="sc-article-graphic" aria-label="Suncoast Tech Support graphic: CISA CYBER INCIDENT REPORTING. Would your business know what to document?"><div class="scg-top"><img class="scg-logo" src="/images/suncoast-logo.png" alt="Suncoast Tech Support — Your Local IT Experts" loading="lazy" width="118" height="118"><div class="scg-kicker">Suncoast Tech Support · CISA Update</div></div><div class="scg-head"><h2 class="scg-title">CISA CYBER INCIDENT REPORTING</h2><p class="scg-sub">Would your business know what to document?</p></div><div class="scg-bottom"><ul><li><span class="scg-check" aria-hidden="true">✓</span>Record incident details</li><li><span class="scg-check" aria-hidden="true">✓</span>Preserve evidence</li><li><span class="scg-check" aria-hidden="true">✓</span>Know who to contact</li></ul><p class="scg-cta">Practical security guidance for Tampa Bay businesses · (727) 647-9000</p></div></figure></div></div></div><article class="alerts-article"><div class="alerts-wrap alerts-article-inner"><p class="alerts-byline">By Suncoast Tech Support · Published December 5, 2026 · Small-business cybersecurity</p><p>On <strong>November 9, 2026</strong>, the Cybersecurity and Infrastructure Security Agency (CISA) announced an enhanced online <strong>cyber incident reporting form</strong> available through its Incident Reporting Portal. The redesigned questionnaire seeks more consistent, detailed information to help CISA analyze incidents, connect related activity and prioritize response actions.</p>
 <p>The updated form asks more specific questions about the type of incident, such as malware, social engineering, hacking techniques or insider threats. Questions about observed adversary activity also draw on the MITRE ATT&amp;CK framework, a common way to describe attacker behavior.</p>
 <h2>What should a small business do?</h2>
 <ol>
