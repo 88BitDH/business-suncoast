@@ -191,3 +191,55 @@ html{scroll-padding-top:146px}
  html:has(.sc-mobile-ready){scroll-padding-top:122px}
  .sales-contact-form .sales-consult-note{font-size:14px;line-height:1.5;margin:12px 0 0}
 }
+
+
+/* 2026-12-05: mobile viewport, accessible contact targets and portrait fit. */
+@media(max-width:800px){
+  /* Keep the bottom contact bar as the only fixed navigation on mobile. */
+  :root{--sc-strip-height:0px}
+  .sc-contact-strip{position:relative!important;top:auto!important;height:auto!important;min-height:0!important}
+  .sc-contact-strip .sc-shell-inner{height:auto!important;min-height:44px!important;flex-wrap:wrap!important}
+  .sc-header{position:relative!important;top:auto!important}
+  html,html:has(.sc-mobile-ready){scroll-padding-top:16px!important;scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .sc-header .sc-shell-inner,.sc-header .sc-brand-social{min-width:0;max-width:100%;box-sizing:border-box}
+  .sc-header .sc-brand-social{flex-wrap:wrap;justify-content:center}
+  .sc-header .sc-social{max-width:100%;min-width:0;flex-wrap:wrap!important;justify-content:center}
+  .sc-header .sc-social a,.sc-header .sc-social button.sc-email-trigger{
+    box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px
+  }
+  .sc-header .sc-nav>a,.sc-header .sc-nav>.sc-services>summary,.sc-header .sc-dropdown a{min-height:44px!important}
+  a[href^="tel:"],a[href^="sms:"]{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:16px;line-height:1.4;box-sizing:border-box;vertical-align:middle}
+  .sc-footer a[href^="tel:"],.sc-footer a[href^="sms:"]{font-size:16px!important}
+  .sc-footer nav a{min-height:44px!important;font-size:15px!important}
+  .sc-footer p,.sc-footer .sc-copyright{font-size:15px!important;line-height:1.55!important}
+  .portrait-label span,.proof-grid span,.service-area-copy,.sales-proof .sales-testimonial .sales-review-byline,
+  .partner-disclaimer,.fineprint,.industry-note,.career-grid .career-role,.wisp-trust span,.wisp-owner p,
+  .wisp-kicker,.about-kicker,.about-eyebrow,.hero .eyebrow,.mini-eyebrow,.section-overline,
+  .mini-proof-card .byline,.reviews-grid .card p,.muted,.sales-consult-note{font-size:15px!important;line-height:1.5!important}
+  .hero-grid,.about-grid,.wisp-hero-grid{min-width:0}
+  .hero-grid>*,.about-grid>*,.wisp-hero-grid>*{min-width:0}
+  .hero-portrait{width:100%;max-width:370px;min-width:0;box-sizing:border-box;padding-bottom:0!important}
+  .hero-crop,.about-founder .portrait{width:100%;max-width:100%;height:auto!important;aspect-ratio:1 / 1;box-sizing:border-box}
+  .hero-crop>img,.about-founder .portrait img,.wisp-photo-frame img,.founder-inline .founder-photo img{
+    display:block;width:100%!important;max-width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;transform:none!important
+  }
+  .portrait-label{position:static!important;margin-top:8px;max-width:100%;box-sizing:border-box}
+  .mobile-sticky-cta,.mobile-action-bar,.wisp-mobile-cta{box-sizing:border-box;padding-top:6px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom))!important}
+  .mobile-sticky-cta a,.mobile-action-bar a,.wisp-mobile-cta a{min-height:44px!important;font-size:14px!important;padding:6px 5px!important}
+  body:has(.mobile-action-bar) .sc-contact-strip{display:none!important}
+  .sc-mobile-panel{max-height:calc(100vh - 135px);max-height:calc(100dvh - 135px)}
+}
+@media(max-width:767px){
+  body:has(.mobile-sticky-cta) .sc-contact-strip{display:none!important}
+}
+@media(max-width:650px){
+  body:has(.wisp-mobile-cta) .sc-contact-strip{display:none!important}
+  .sc-header.sc-mobile-ready .sc-shell-inner{gap:8px!important}
+  .sc-header.sc-mobile-ready .sc-brand-social{flex:1 1 auto;min-width:0}
+  .sc-header.sc-mobile-ready .sc-brand{min-width:0}
+  .sc-header.sc-mobile-ready .sc-brand img{max-width:100%!important}
+  .sc-header.sc-mobile-ready .sc-mobile-menu{flex:0 0 auto}
+  .sc-header.sc-mobile-ready .sc-mobile-panel .sc-social{flex-wrap:wrap!important}
+  /* Without JS, the logo and full social row wrap rather than clipping. */
+  .sc-header:not(.sc-mobile-ready) .sc-brand-social{flex-direction:column;gap:8px}
+}
