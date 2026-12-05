@@ -754,6 +754,17 @@ h2{font-size:clamp(29px,3.5vw,43px);line-height:1.16;letter-spacing:-.025em}
 .sales-testimonial{border-left:4px solid #ff9a3c;background:#f5f9fb;padding:24px;border-radius:0 13px 13px 0}
 .sales-testimonial blockquote{font-size:21px;line-height:1.4;margin:0 0 9px;font-style:italic}
 .sales-testimonial p{font-size:14px;margin:0 0 14px;font-weight:700}
+.sales-proof-cards{display:grid;gap:12px}
+.sales-proof .sales-testimonial{padding:17px 19px}
+.sales-proof .sales-testimonial h3{font-size:16px;color:#123d5b;margin:0 0 8px}
+.sales-proof .sales-testimonial blockquote{font-size:17px;margin:0 0 8px}
+.sales-proof .sales-testimonial .sales-review-summary{font-size:15px;font-weight:400;line-height:1.55;margin:0 0 8px}
+.sales-proof .sales-testimonial .sales-review-byline{font-size:13px;margin:0}
+.sales-proof-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:15px}
+.sales-trust-grid{align-items:start}
+.sales-case-note{margin-top:22px;padding:20px;background:#f5f9fb;border:1px solid #d9e8ee;border-radius:13px}
+.sales-case-note h3{font-size:19px;margin:0 0 8px;color:#123d5b}
+.sales-case-note p{margin:0 0 12px}
 .sales-contact{background:#eaf4f9}
 .sales-contact-grid{display:grid;grid-template-columns:.8fr 1.2fr;align-items:start;gap:25px}
 .sales-contact-intro{padding:11px 0}
@@ -866,10 +877,27 @@ h2{font-size:clamp(29px,3.5vw,43px);line-height:1.16;letter-spacing:-.025em}
     </section>
     <section class="sales-section sales-trust" id="why-suncoast">
       <div class="container sales-trust-grid">
-        <div id="reviews" class="sales-testimonial">
-          <blockquote>“I would like to recognize Moe for his exceptional service.”</blockquote>
-          <p>— Lynn J, Oldsmar</p>
-          <a href="/reviews/" class="sales-more">Read customer reviews →</a>
+        <div id="reviews" class="sales-proof">
+          <h2>What business customers say</h2>
+          <div class="sales-proof-cards">
+            <article class="sales-testimonial">
+              <h3>Business computer management</h3>
+              <p class="sales-review-summary">The CEO of AMG, Inc. recommends Suncoast for managing the company's computers.</p>
+              <p class="sales-review-byline">— AMG, Inc. CEO · Review summary</p>
+            </article>
+            <article class="sales-testimonial">
+              <h3>Network reliability &amp; security</h3>
+              <blockquote>“I would like to recognize Moe for his exceptional service.”</blockquote>
+              <p class="sales-review-byline">— Lynn J, Oldsmar</p>
+              <p class="sales-review-summary">Wi-Fi upgrades and network security improvements.</p>
+            </article>
+            <article class="sales-testimonial">
+              <h3>Office technology &amp; cost savings</h3>
+              <blockquote>“He also made recommendations that improved our processes and saved us thousands in unnecessary software subscriptions.”</blockquote>
+              <p class="sales-review-byline">— Julie K, Largo</p>
+            </article>
+          </div>
+          <div class="sales-proof-links"><a href="/reviews/" class="sales-more">Read customer reviews →</a><a href="https://www.google.com/maps/place/Suncoast+Tech+Support/@27.9600634,-83.0269243,10z/data=!4m8!3m7!1s0xfda3740f6700f1b:0xbe48f9ed81314891!8m2!3d27.9598495!4d-82.6972656!9m1!1b1!16s%2Fg%2F11yvdld9vh?entry=ttu" class="sales-more" target="_blank" rel="noopener noreferrer">Read Google reviews →</a></div>
         </div>
         <div>
           <h2>Local experience. Personal service.</h2>
@@ -877,6 +905,11 @@ h2{font-size:clamp(29px,3.5vw,43px);line-height:1.16;letter-spacing:-.025em}
           <p id="partners"><strong>Technology partners:</strong> Aura and DeleteMe</p>
           <p><strong>Become a technology partner:</strong> <button type="button" class="sc-email-inline" data-email-reveal="partners" aria-label="Show Partners email after verification" title="Show Partners Email">Show Partners Email</button></p>
           <a href="/about/" class="sales-more">About Suncoast, partners &amp; service area →</a>
+          <article class="sales-case-note">
+            <h3>Recent client project: WISP completed</h3>
+            <p>Suncoast recently completed a Written Information Security Plan for a client, a practical step toward documenting information security responsibilities and safeguards.</p>
+            <a href="/wisp-compliance/#client-project" class="sales-more">See the WISP client project →</a>
+          </article>
         </div>
       </div>
     </section>
