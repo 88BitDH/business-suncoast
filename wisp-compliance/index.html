@@ -204,18 +204,33 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 <p><strong>Call:</strong> <a href="tel:17276479000">(727) 647-9000</a><br><strong>Text:</strong> <a href="sms:17276479000">Send a text</a></p>
 </div>
 <div class="wisp-form-panel">
-<h3>Request your consultation</h3><p>Share your contact details. We'll follow up to discuss your firm's needs.</p>
+<h3>Request your consultation</h3><p>Name and email are required. Phone and company name are optional. We reply within one business day.</p>
 <form class="inline-form" id="leadForm" method="POST" action="https://suncoast-lead-form.iammoeskicova0808.workers.dev/">
             <input type="hidden" name="lead_source" value="Website">
             <input type="hidden" name="page_name" value="FTC Safeguards Support">
             <input type="text" name="name" placeholder="Name" aria-label="Name" required>
             <input type="email" name="email" placeholder="Email" aria-label="Email" required>
-            <input type="tel" name="phone" placeholder="Phone" aria-label="Phone">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAACzrFz4NsVodL59R" data-size="compact"></div>
+            <input type="tel" name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" autocomplete="tel">
+            <input type="text" name="company" placeholder="Company name (optional)" aria-label="Company name (optional)" autocomplete="organization" maxlength="160">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAACzrFz4NsVodL59R" data-size="compact" data-appearance="interaction-only"></div>
             <button class="wisp-button" id="leadSubmitBtn" type="submit">
               Request a Free 15-Minute Consultation
             </button>
           </form>
+<script>
+(function(){
+  var form=document.getElementById('leadForm');
+  if(!form)return;
+  // Keep company visible in the existing request description forwarded by the intake worker.
+  form.addEventListener('formdata',function(event){
+    var data=event.formData;
+    var company=String(data.get('company')||'').trim();
+    if(!company)return;
+    var help=String(data.get('help')||'');
+    data.set('help','Company: '+company+(help?'\n\n'+help:''));
+  });
+})();
+</script>
 </div>
 </div>
 </section>
