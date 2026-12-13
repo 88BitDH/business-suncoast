@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const el=id=>document.getElementById(id);
+const el=id=>document.getElementById(id==="email"?"package-email-security":id);
 const root=el("package-builder");
 if(!root||!window.SuncoastPricing)return;
 const ids=["users","msStatus","tenant","email","migrate","aura","auraUsers","privacy","management","managementCovered","web","maintenance","plan","fix","hours"];

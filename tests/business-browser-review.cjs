@@ -12,6 +12,8 @@ const assert = require('node:assert/strict');
  assert.equal(res.status(),200,path);
  assert.equal(await page.locator('h1').count(),1,path+' heading');
  assert.equal(await page.locator('.sc-nav').getByText('Pricing & Plans',{exact:true}).count(),1,path+' navigation');
+ const duplicateIds=await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(x=>x.id);return [...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))]});
+ assert.deepEqual(duplicateIds,[],path+' duplicate IDs');
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
  assert.equal(overflow,false,path+' horizontal overflow at '+width);
  }
@@ -27,8 +29,8 @@ const assert = require('node:assert/strict');
  assert.match(help,/\$349.00/);
  assert.match(help,/\$45.00/);
  await page.locator('#msStatus').selectOption('new');
- assert.equal(await page.locator('#email').isDisabled(),true);
- assert.equal(await page.locator('#email').isChecked(),false);
+ assert.equal(await page.locator('#package-email-security').isDisabled(),true);
+ assert.equal(await page.locator('#package-email-security').isChecked(),false);
  await page.close();
  console.log('PASS browser viewport',width);
  }
