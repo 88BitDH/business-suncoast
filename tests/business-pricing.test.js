@@ -124,7 +124,7 @@ const cases=[
     1
   ],
   [
-    "M365 management quote",
+    "M365 standalone plus Aura",
     {
       "users": 5,
       "management": true,
@@ -132,7 +132,7 @@ const cases=[
       "aura": true
     },
     0,
-    75,
+    150,
     0,
     2
   ],
@@ -163,11 +163,66 @@ const cases=[
     119,
     180,
     5
+  ],
+  [
+    "one seat minimum",
+    {
+      "users": 1,
+      "management": true
+    },
+    0,
+    49,
+    0,
+    1
+  ],
+  [
+    "three seats minimum",
+    {
+      "users": 3,
+      "management": true
+    },
+    0,
+    49,
+    0,
+    1
+  ],
+  [
+    "existing coverage",
+    {
+      "users": 5,
+      "management": true,
+      "managementCovered": true
+    },
+    0,
+    0,
+    0,
+    0
+  ],
+  [
+    "plan overlap deferred",
+    {
+      "users": 5,
+      "management": true,
+      "plan": "office"
+    },
+    0,
+    349,
+    0,
+    2
+  ],
+  [
+    "new tenant plus management",
+    {
+      "users": 1,
+      "tenant": true,
+      "management": true
+    },
+    495,
+    49,
+    0,
+    2
   ]
 ];
-for(const [name,input,once,monthly,annual,count] of cases){
- const r=estimate(input);assert.deepEqual([r.once,r.monthly,r.annual,r.count],[once,monthly,annual,count],name);
- console.log("PASS",name);
-}
-assert.equal(estimate({users:5,management:true,msStatus:"existing"}).quote.length,1);
+for(const [name,input,once,monthly,annual,count] of cases){const r=estimate(input);assert.deepEqual([r.once,r.monthly,r.annual,r.count],[once,monthly,annual,count],name);console.log("PASS",name);}
+assert.equal(estimate({users:5,management:true,plan:"office"}).quote.length,1);
 console.log("All pricing tests passed.");
