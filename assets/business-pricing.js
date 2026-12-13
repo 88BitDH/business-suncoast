@@ -1,8 +1,8 @@
-/* Public customer pricing only; pending vendor prices are quote-only. */
+/* Owner-approved customer starting rates; vendor enrollment subject to eligibility and terms. */
 (function(root){
 "use strict";
 const catalog={
-  "version": "2026-12-13-review",
+  "version": "2026-12-13-review2",
   "rates": {
     "email": 349,
     "tenant": 495,
@@ -19,8 +19,8 @@ const catalog={
     "managedMinimum": 500
   },
   "vendorServices": {
-    "aura": "quote",
-    "deleteme": "quote",
+    "aura": 15,
+    "deleteme": 180,
     "m365Management": "quote"
   },
   "limits": {
@@ -48,14 +48,16 @@ function estimate(s){
  if(migrate)add("Mailbox migrations × "+migrate,migrate*r.migration,"once","email");
  if(s.web==="starter"||s.web==="business")add(s.web==="starter"?"One-page website":"Five-page website",r[s.web],"once","branding");
  if(s.maintenance)add("Website maintenance",r.maintenance,"monthly","maintenance");
- if(s.aura){quote.push("Aura protection × "+users+" users");groups.add("aura")}
- if(n(s.privacy,users)){quote.push("DeleteMe × "+n(s.privacy,users)+" people (annual)");groups.add("privacy")}
- if(s.management){quote.push("Microsoft 365 administration (check existing plan coverage)");groups.add("management")}
+ const auraUsers=s.aura?Math.min(users,Math.max(1,n(s.auraUsers===undefined?users:s.auraUsers,users))):0;
+ if(auraUsers)add("Aura protection (starting rate) × "+auraUsers+" users",auraUsers*catalog.vendorServices.aura,"monthly","aura");
+ const privacy=n(s.privacy,users);
+ if(privacy)add("DeleteMe Gold × "+privacy+" people",privacy*catalog.vendorServices.deleteme,"annual","privacy");
+ if(s.management&&s.msStatus!=="other"){quote.push("Microsoft 365 administration (review existing coverage; no duplicate charges)");groups.add("management")}
  if(s.plan==="essentials"&&users<=2)add("Business Essentials",r.essentials,"monthly","managed");
  else if(s.plan==="office"&&users<=5)add("Office Care",r.office,"monthly","managed");
  else if(s.plan&&s.plan!=="none"){quote.push("Managed IT — scope and pricing review");groups.add("managed")}
  if(s.fix==="remote"||s.fix==="onsite")add("On-demand "+s.fix+" assistance × "+Math.max(1,n(s.hours,24))+" hour(s)",r[s.fix]*Math.max(1,n(s.hours,24)),"once","fix");
- return {lines,quote,count:groups.size,once:lines.filter(x=>x.billing==="once").reduce((a,x)=>a+x.amount,0),monthly:lines.filter(x=>x.billing==="monthly").reduce((a,x)=>a+x.amount,0)};
+ return {lines,quote,count:groups.size,once:lines.filter(x=>x.billing==="once").reduce((a,x)=>a+x.amount,0),monthly:lines.filter(x=>x.billing==="monthly").reduce((a,x)=>a+x.amount,0),annual:lines.filter(x=>x.billing==="annual").reduce((a,x)=>a+x.amount,0)};
 }
 root.SuncoastPricing={catalog,estimate};
 if(typeof module!=="undefined")module.exports=root.SuncoastPricing;
