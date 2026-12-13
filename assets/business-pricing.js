@@ -2,7 +2,7 @@
 (function(root){
 "use strict";
 const catalog={
-  "version": "2026-12-13-review2",
+  "version": "2026-12-13-review3",
   "rates": {
     "email": 349,
     "tenant": 495,
@@ -21,7 +21,8 @@ const catalog={
   "vendorServices": {
     "aura": 15,
     "deleteme": 180,
-    "m365Management": "quote"
+    "m365Management": 15,
+    "m365Minimum": 49
   },
   "limits": {
     "essentialsUsers": 2,
@@ -52,7 +53,7 @@ function estimate(s){
  if(auraUsers)add("Aura protection (starting rate) × "+auraUsers+" users",auraUsers*catalog.vendorServices.aura,"monthly","aura");
  const privacy=n(s.privacy,users);
  if(privacy)add("DeleteMe Gold × "+privacy+" people",privacy*catalog.vendorServices.deleteme,"annual","privacy");
- if(s.management&&s.msStatus!=="other"){quote.push("Microsoft 365 administration (review existing coverage; no duplicate charges)");groups.add("management")}
+ if(s.management&&s.msStatus!=="other"){if(s.managementCovered){/* already covered; no additional fee */}else if(s.plan&&s.plan!=="none"){quote.push("Microsoft 365 administration: reconcile with selected IT plan before pricing");groups.add("management")}else add("Microsoft 365 administration × "+users+" users (minimum $49)",Math.max(catalog.vendorServices.m365Minimum,users*catalog.vendorServices.m365Management),"monthly","management")}
  if(s.plan==="essentials"&&users<=2)add("Business Essentials",r.essentials,"monthly","managed");
  else if(s.plan==="office"&&users<=5)add("Office Care",r.office,"monthly","managed");
  else if(s.plan&&s.plan!=="none"){quote.push("Managed IT — scope and pricing review");groups.add("managed")}
