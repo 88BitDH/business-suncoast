@@ -3,7 +3,7 @@
 const el=id=>document.getElementById(id);
 const root=el("package-builder");
 if(!root||!window.SuncoastPricing)return;
-const ids=["users","msStatus","tenant","email","migrate","aura","auraUsers","privacy","management","web","maintenance","plan","fix","hours"];
+const ids=["users","msStatus","tenant","email","migrate","aura","auraUsers","privacy","management","managementCovered","web","maintenance","plan","fix","hours"];
 const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
 function calc(){
  const users=Math.max(1,Math.min(50,Math.floor(Number(el("users").value)||1)));
@@ -13,13 +13,15 @@ function calc(){
  el("tenant").disabled=status!=="new";
  el("tenant").checked=status==="new";
  el("management").disabled=status==="other";
+ el("managementCovered").disabled=status==="other"||!el("management").checked;
  el("migrate").disabled=status==="other";
- if(status==="other"){el("management").checked=false;el("migrate").value=0;}
+ if(status==="other"){el("management").checked=false;el("managementCovered").checked=false;el("migrate").value=0;}
  el("email").disabled=el("tenant").checked;
  if(el("tenant").checked)el("email").checked=false;
  el("plan").querySelector('[value="essentials"]').disabled=users>2;
  el("plan").querySelector('[value="office"]').disabled=users>5;
  if((users>2&&el("plan").value==="essentials")||(users>5&&el("plan").value==="office"))el("plan").value="custom";
+ if(!el("management").checked)el("managementCovered").checked=false;
  const s=Object.fromEntries(ids.map(id=>[id,el(id).type==="checkbox"?el(id).checked:el(id).value]));
  const result=window.SuncoastPricing.estimate(s);
  el("estimate-totals").textContent="Known one-time: "+money(result.once)+" · Known monthly: "+money(result.monthly)+" · Known annual: "+money(result.annual)+" · Known first year: "+money(result.once+12*result.monthly+result.annual);
