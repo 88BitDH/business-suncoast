@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://business.suncoasttechsupport.net/sitemap.xml
+Sitemap: https://suncoasttechsupport.com/sitemap.xml
