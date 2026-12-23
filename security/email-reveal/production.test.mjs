@@ -87,6 +87,22 @@ test("direct workers.dev hostname rejected",async()=>{
   const {response,calls}=await checked(input,{url:"https://email-reveal.workers.dev/api/email-reveal"});
   assert.equal(response.status,404);assert.equal(calls.length,0);
 });
+test("primary .com host accepts a same-host verified token",async()=>{
+  const primary="https://suncoasttechsupport.com";
+  const {response,calls}=await checked(input,{url:primary+"/api/email-reveal",origin:primary,hostname:"suncoasttechsupport.com"});
+  assert.equal(response.status,200);assert.equal(calls.length,1);
+  assert.deepEqual(await response.json(),{email:env.SALES_EMAIL});
+});
+test("primary .com host rejects legacy-host verification token",async()=>{
+  const primary="https://suncoasttechsupport.com";
+  const {response}=await checked(input,{url:primary+"/api/email-reveal",origin:primary,hostname:host});
+  assert.equal(response.status,403);
+});
+test("primary .com host rejects legacy Origin before verification",async()=>{
+  const primary="https://suncoasttechsupport.com";
+  const {response,calls}=await checked(input,{url:primary+"/api/email-reveal",origin:origin,hostname:"suncoasttechsupport.com"});
+  assert.equal(response.status,403);assert.equal(calls.length,0);
+});
 test("unknown path rejected",async()=>{
   const {response,calls}=await checked(input,{url:origin+"/wrong"});
   assert.equal(response.status,404);assert.equal(calls.length,0);
@@ -150,8 +166,13 @@ test("all 18 full business pages have the verified-email UI assets and no raw ad
     assert.match(html,/data-email-reveal="sales"/,path);
     assert.match(html,/assets\/email-reveal\.css\?v=20261108-guarded/,path);
     assert.match(html,/assets\/email-reveal\.js\?v=20261108-guarded/,path);
-    assert.doesNotMatch(html,/(?:sales|partners|support)@suncoasttechsupport\.(?:com|net)/i,path);
-    assert.doesNotMatch(html,/mailto:/i,path);
+    // The alerts subscription consent deliberately exposes only the support unsubscribe address.
+    // Preserve that existing opt-out method without allowing any other raw service address.
+    const unsubscribe = '<a href="mailto:support@suncoasttechsupport.net">Suncoast support</a>';
+    const guardedHtml = path === "alerts/index.html" ? html.replace(unsubscribe, "") : html;
+    if (path === "alerts/index.html") assert.ok(html.includes(unsubscribe), "unsubscribe contact retained");
+    assert.doesNotMatch(guardedHtml,/(?:sales|partners|support)@suncoasttechsupport\.(?:com|net)/i,path);
+    assert.doesNotMatch(guardedHtml,/mailto:/i,path);
     assert.match(html,/tel:17276479000/,path);
     assert.match(html,/sms:17276479000/,path);
   }

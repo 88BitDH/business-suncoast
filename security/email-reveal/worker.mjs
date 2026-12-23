@@ -5,8 +5,7 @@
  * Required additional Workers Rate Limiting binding: EMAIL_REVEAL_LIMITER.
  * No email addresses or verification credentials belong in the GitHub repository.
  */
-const ORIGIN = "https://business.suncoasttechsupport.net";
-const HOSTNAME = "business.suncoasttechsupport.net";
+const HOSTNAMES = new Set(["business.suncoasttechsupport.net", "suncoasttechsupport.com"]);
 const PATH = "/api/email-reveal";
 const ACTION = "email_reveal";
 const MAX_JSON_CHARS = 4096;
@@ -26,11 +25,11 @@ export default {
     // Reject workers.dev and unexpected hostnames — Cloudflare zone security rules
     // do not automatically protect the workers.dev host.
     if (request.method !== "POST" || url.protocol !== "https:" ||
-        url.hostname !== HOSTNAME || url.pathname !== PATH) {
+        !HOSTNAMES.has(url.hostname) || url.pathname !== PATH) {
       return json(404, { error: "Not found" });
     }
     // Origin check is a supplemental filter, not an authentication guarantee.
-    if (request.headers.get("Origin") !== ORIGIN) {
+    if (request.headers.get("Origin") !== url.origin) {
       return json(403, { error: "Request rejected" });
     }
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get("Content-Type") || "")) {
@@ -85,7 +84,7 @@ export default {
     }
     // Siteverify tokens are single-use and expire in five minutes.
     // The matching action prevents borrowing a token from the contact form.
-    if (result?.success !== true || result.hostname !== HOSTNAME || result.action !== ACTION) {
+    if (result?.success !== true || result.hostname !== url.hostname || result.action !== ACTION) {
       return json(403, { error: "Verification failed" });
     }
     return json(200, {
