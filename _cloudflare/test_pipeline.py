@@ -17,7 +17,17 @@ SHA="a"*40
 OLD="11111111-1111-4111-8111-111111111111"
 NEW="22222222-2222-4222-8222-222222222222"
 def fixture():
-    return {p:(ROOT/p[1:]).read_bytes() for p in prepare.approved_paths()}
+    files={}
+    for p in prepare.approved_paths():
+        source=ROOT/p[1:]
+        # Pages generates this CSS from the Jekyll theme; it is not in the
+        # raw checkout. Unit tests use synthetic CSS only for that generated
+        # path. The main validation job checks actual built bytes separately.
+        if p == "/assets/css/style.css" and not source.exists():
+            files[p]=b"/* synthetic generated Pages CSS for archive unit tests */\n"
+        else:
+            files[p]=source.read_bytes()
+    return files
 def archive(directory, files, extra=(), duplicate=None):
     tar=io.BytesIO()
     with tarfile.open(fileobj=tar,mode="w") as t:
