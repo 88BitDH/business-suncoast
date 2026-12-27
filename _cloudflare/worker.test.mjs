@@ -15,7 +15,7 @@ for(const path of Object.keys(manifest).filter(p=>p.endsWith('/index.html'))){
 for(const [from,to] of [['/it-services','/services/'],['/cybersecurity','/business-security.html'],['/compliance','/wisp-compliance/'],['/contact','/#contact'],['/services','/services/']]){
  test('alias '+from,async()=>{const r=await req(from+'?utm_source=test&gclid=qa');assert.equal(r.status,302);const target=new URL(to,base);target.search='?utm_source=test&gclid=qa';assert.equal(r.headers.get('location'),target.href);});
 }
-for(const path of ['/api/email-reveal','/security/email-reveal/worker.mjs','/tests/business-pricing.test.js','/not-a-page','/sitemap.xml']){
+for(const path of ['/api/email-reveal','/security/email-reveal/worker.mjs','/tests/business-pricing.test.js','/CNAME','/not-a-page','/sitemap.xml']){
  test('reject '+path,async()=>assert.equal((await req(path)).status,404));
 }
 test('POST blocked',async()=>assert.equal((await req('/','POST')).status,405));
@@ -33,4 +33,5 @@ for(const [from,to] of [['/it-services','/services/'],['/cybersecurity','/busine
 test('HTTPS redirect preserves query',async()=>{const r=await worker.fetch(new Request('http://suncoasttechsupport.com/it-services?gclid=qa'),env);assert.equal(r.status,308);assert.equal(r.headers.get('location'),prod+'/it-services?gclid=qa');});
 test('production POST denied on static site',async()=>assert.equal((await pReq('/','POST')).status,405));
 test('production internal files not served',async()=>assert.equal((await pReq('/tests/business-pricing.test.js')).status,404));
+test('Pages CNAME metadata is not served in production',async()=>assert.equal((await pReq('/CNAME')).status,404));
 test('production HEAD no body',async()=>{const r=await pReq('/','HEAD');assert.equal(r.status,200);assert.equal(await r.text(),'');});

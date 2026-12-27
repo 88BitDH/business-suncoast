@@ -18,6 +18,8 @@ deployment API calls for the single named static Worker.
   files and missing files fail closed. Known source-only files are ignored when
   validating a historical artifact and excluded from future Pages builds via
   `_config.yml`.
+  The optional GitHub Pages `CNAME` metadata is accepted only when it matches
+  the exact production domain and is never a published Cloudflare asset.
 - The generated Worker derives its exact routing allowlist from the verified
   files. It retains the production HTTPS redirect, old ad-link aliases, and
   preview-only noindex/non-submitting policy.
