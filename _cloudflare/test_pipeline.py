@@ -53,6 +53,17 @@ class ArtifactTests(unittest.TestCase):
         self.assertFalse((out/"public/images/test.txt").exists())
         self.assertEqual(set(json.loads((out/"manifest.json").read_text())),set(self.files))
         self.assertEqual((out/"public/index.html").read_bytes(),self.files["/index.html"])
+    def test_pages_cname_validated_and_not_published(self):
+        p,d=archive(self.tmp.name,self.files|{"/CNAME":b"suncoasttechsupport.com"})
+        out=Path(self.tmp.name)/"out"
+        prepare.build(p,d,out,SHA)
+        self.assertFalse((out/"public/CNAME").exists())
+        self.assertIn("/CNAME",json.loads((out/"provenance.json").read_text())["legacy_excluded"])
+        self.assertEqual(set(json.loads((out/"manifest.json").read_text())),set(self.files))
+    def test_wrong_pages_cname_rejected(self):
+        p,d=archive(self.tmp.name,self.files|{"/CNAME":b"business.suncoasttechsupport.net"})
+        with self.assertRaisesRegex(ValueError,"Unexpected Pages CNAME domain"):
+            prepare.extract(p,d,prepare.approved_paths())
     def test_bad_digest(self):
         p,d=archive(self.tmp.name,self.files)
         with self.assertRaisesRegex(ValueError,"SHA-256"):

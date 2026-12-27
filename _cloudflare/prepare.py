@@ -77,11 +77,20 @@ def extract(archive, digest, allowed):
             if path in LEGACY_IGNORED:
                 ignored.add(path)
                 continue
-            require(path in allowed, f"Unreviewed artifact file: {path}; update public-files.json explicitly")
+            # GitHub Pages may copy its custom-domain configuration into the
+            # artifact; it is not an HTTP asset for the Cloudflare Worker.
+            # Verify the exact expected domain instead of ignoring arbitrary
+            # non-allowlisted content.
+            require(path in allowed or path == "/CNAME", f"Unreviewed artifact file: {path}; update public-files.json explicitly")
             f = t.extractfile(member)
             require(f is not None, "Could not read archive member")
             content = f.read()
             require(len(content) == member.size, "Archive size mismatch")
+            if path == "/CNAME":
+                primary = PRIMARY.encode("ascii")
+                require(content in (primary, primary + b"\n", primary + b"\r\n"), "Unexpected Pages CNAME domain")
+                ignored.add(path)
+                continue
             found[path] = content
     require(set(found) == allowed, "Artifact missing approved paths: " + ", ".join(sorted(allowed-set(found))))
     return found, ignored
@@ -166,7 +175,7 @@ def build(archive, digest, output, commit):
     (output / "production-worker.mjs").write_text(template.replace("__PUBLIC_FILES_JSON__", json.dumps(sorted(files), separators=(",", ":"))))
     (output / "manifest.json").write_text(json.dumps(manifest, sort_keys=True))
     (output / "provenance.json").write_text(json.dumps({"commit": commit, "artifact_digest": digest, "files": len(files), "legacy_excluded": sorted(ignored)}, indent=2))
-    print(f"Prepared {len(files)} allowlisted files. Excluded {len(ignored)} known non-public legacy files.")
+    print(f"Prepared {len(files)} allowlisted files. Excluded {len(ignored)} known non-public configuration or legacy files.")
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
