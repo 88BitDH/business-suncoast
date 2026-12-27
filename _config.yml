@@ -1,0 +1,9 @@
+# Keep source-only deployment, security, and QA files out of GitHub Pages.
+# Cloudflare independently enforces the explicit public-files allowlist.
+exclude:
+  - _cloudflare
+  - tests
+  - security
+  - images/test.txt
+  - .github
+  - .release
