@@ -1,0 +1,90 @@
+name: Suncoast Cloudflare business release
+on:
+  pull_request:
+    paths:
+      - '_cloudflare/**'
+      - '_config.yml'
+      - '.github/workflows/cloudflare-business-release.yml'
+      - '**/*.html'
+      - 'assets/**'
+      - 'images/**'
+      - 'robots.txt'
+      - 'sitemap.xml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Validate only, stage an undeployed version, or release to production'
+        type: choice
+        options:
+          - validate
+          - stage
+          - release
+        default: validate
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: suncoast-cloudflare-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  source-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Validate source and failure cases without any deployment credential
+        run: |
+          python3 -m unittest discover -s _cloudflare -p test_pipeline.py
+          node --test tests/business-pricing.test.js security/email-reveal/production.test.mjs
+  validate:
+    if: github.repository == '88BitDH/business-suncoast' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: source-tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Fetch and verify exact successful main Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 _cloudflare/pages.py --commit "$GITHUB_SHA" --archive "$RUNNER_TEMP/pages.zip"
+      - name: Prepare allowlisted public site and run Worker tests
+        run: |
+          python3 _cloudflare/prepare.py --archive "$RUNNER_TEMP/pages.zip" --digest "$(cat "$RUNNER_TEMP/pages.sha256")" --commit "$GITHUB_SHA"
+          node --check .release/production-worker.mjs
+          node --test _cloudflare/worker.test.mjs
+  deploy:
+    if: >-
+      github.repository == '88BitDH/business-suncoast' &&
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && (inputs.mode == 'stage' || inputs.mode == 'release')) ||
+       (github.event_name == 'push' && vars.CLOUDFLARE_RELEASE_ENABLED == 'true'))
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    environment: cloudflare-production
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Revalidate exact commit and artifact after production approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 _cloudflare/pages.py --commit "$GITHUB_SHA" --wait 120 --archive "$RUNNER_TEMP/pages.zip"
+          python3 _cloudflare/prepare.py --archive "$RUNNER_TEMP/pages.zip" --digest "$(cat "$RUNNER_TEMP/pages.sha256")" --commit "$GITHUB_SHA"
+          node --test _cloudflare/worker.test.mjs
+      - name: Stage or release the single static Worker (version-only API)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'release' }}
+        run: python3 _cloudflare/release.py --commit "$GITHUB_SHA" --mode "$MODE"
