@@ -40,25 +40,6 @@ jobs:
         run: |
           python3 -m unittest discover -s _cloudflare -p test_pipeline.py
           node --test tests/business-pricing.test.js security/email-reveal/production.test.mjs
-      - name: Confirm corrected smoke test against unchanged production (read only)
-        if: github.event_name == 'pull_request' && github.head_ref == 'fix/cloudflare-edge-integrity-20261228'
-        run: |
-          python3 - <<'PY'
-          import hashlib, sys, tempfile
-          from pathlib import Path
-          sys.path.insert(0, "_cloudflare")
-          from release import smoke
-          with tempfile.TemporaryDirectory() as directory:
-              root=Path(directory)
-              manifest={}
-              for file in ["index.html","services/index.html","managed-it/index.html","business-security.html","robots.txt","sitemap.xml","assets/site-shell.js"]:
-                  data=Path(file).read_bytes()
-                  target=root/"public"/file
-                  target.parent.mkdir(parents=True,exist_ok=True)
-                  target.write_bytes(data)
-                  manifest["/"+file]={"sha256":hashlib.sha256(data).hexdigest()}
-              smoke(root,"5aec6bff530f965a6b785e2b8968e5f1d72255ec",manifest)
-          PY
   validate:
     if: github.repository == '88BitDH/business-suncoast' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: source-tests
