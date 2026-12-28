@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, build_opener
 from pages import DenyRedirect, require_main
+from edge_integrity import verify_asset
 
 WORKER = "suncoast-business-primary-20261227"
 ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
@@ -127,8 +128,8 @@ def smoke(root,sha,manifest):
     query="release="+sha[:12]+"-"+uuid.uuid4().hex
     for path,file in [("/","/index.html"),("/index.html","/index.html"),("/services/","/services/index.html"),("/managed-it/","/managed-it/index.html"),("/business-security.html","/business-security.html"),("/robots.txt","/robots.txt"),("/sitemap.xml","/sitemap.xml"),("/assets/site-shell.js","/assets/site-shell.js")]:
         body,h=live_get(path,query,200)
-        if hashlib.sha256(body).hexdigest()!=manifest[file]["sha256"]:
-            raise RuntimeError("Live asset hash mismatch: "+path)
+        result=verify_asset(path,file,(root/"public"/file[1:]).read_bytes(),body,manifest[file]["sha256"])
+        print(f"Live asset {path}: {result}",flush=True)
         if "noindex" in h.get("X-Robots-Tag","").lower():
             raise RuntimeError("Unexpected preview noindex header: "+path)
     for a,b in [("/it-services","/services/"),("/cybersecurity","/business-security.html"),("/compliance","/wisp-compliance/"),("/contact","/#contact")]:
