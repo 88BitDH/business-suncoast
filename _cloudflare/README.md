@@ -27,7 +27,13 @@ deployment API calls for the single named static Worker.
   run never changes production. A release verifies main is still current and
   the previous version is still serving 100%, then switches to the new version.
   Read-only production smoke checks compare actual bytes, sitemap, robots,
-  redirects and non-public path denial. No form submission or Ads script is run.
+  redirects and non-public path denial. HTML may contain a single Cloudflare
+  JavaScript Detections script inserted immediately before `</body>`. The
+  validator accepts only the exact reviewed wrapper with constrained dynamic
+  values and exact matching asset bytes everywhere else. Unknown changes,
+  extra scripts and mismatched non-HTML assets fail closed. The script remains
+  in the visitor response; no bot/security setting changes. No form submission
+  or Ads script is run.
   It restores the previous version if its own new version fails verified checks.
   If another deployment intervenes it stops instead of overwriting it.
 
@@ -63,6 +69,20 @@ If an exact-commit Pages run does not succeed or its artifact has expired,
 the validation stops without altering production. Trigger a new Pages build
 for main, then rerun the release. GitHub Pages may report the dynamic build
 after a short delay, so the pipeline waits up to eight minutes.
+
+## Secure token rotation from Windows PowerShell or Command Prompt
+
+Use the official GitHub CLI (authenticated as the repository owner). This
+command prompts privately for the value, encrypts it and stores it in the
+protected environment; do not put the value on the command line or in a file.
+
+```powershell
+gh auth status
+gh secret set CLOUDFLARE_API_TOKEN --repo 88BitDH/business-suncoast --env cloudflare-production
+gh secret list --repo 88BitDH/business-suncoast --env cloudflare-production
+```
+
+Only rotate an existing credential when necessary and verify by stage-only run.
 
 ## Rollback
 
