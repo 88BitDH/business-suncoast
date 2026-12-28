@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import json
@@ -11,6 +12,7 @@ from unittest.mock import patch
 import prepare
 import pages
 import release
+import edge_integrity
 
 ROOT=Path(os.environ.get("SUNCOAST_FIXTURE_ROOT",Path(__file__).resolve().parent.parent))
 SHA="a"*40
@@ -114,6 +116,46 @@ class ProvenanceTests(unittest.TestCase):
         with patch.object(pages,"gh",return_value={"total_count":1,"artifacts":[{"name":"github-pages","expired":True}]}):
             with self.assertRaisesRegex(RuntimeError,"unexpired"):
                 pages.artifact_metadata({"id":123})
+
+
+class EdgeIntegrityTests(unittest.TestCase):
+    def setUp(self):
+        self.html=b'<!doctype html><html><body><h1>Suncoast</h1></body></html>\n'
+        self.sha=hashlib.sha256(self.html).hexdigest()
+        self.script=edge_integrity._JSD_TEMPLATE.replace(b"<RAY>",b"0123456789abcdef").replace(b"<TIME>",base64.b64encode(b"1798475040"))
+        self.offset=self.html.rfind(b"</body>")
+        self.injected=self.html[:self.offset]+self.script+self.html[self.offset:]
+    def verify(self, body, file="/index.html"):
+        return edge_integrity.verify_asset("/",file,self.html,body,self.sha)
+    def reject(self, body, file="/index.html"):
+        with self.assertRaisesRegex(RuntimeError,"Live asset hash mismatch"):
+            self.verify(body,file)
+    def test_exact_html(self):
+        self.assertEqual(self.verify(self.html),"exact")
+    def test_realistic_single_provider_insertion(self):
+        self.assertEqual(self.verify(self.injected),"verified Cloudflare JSD insertion only")
+    def test_canonical_source_content_mutation_fails(self):
+        self.reject(self.injected.replace(b"Suncoast",b"OtherCo"))
+    def test_injected_wrapper_mutation_fails(self):
+        self.reject(self.injected.replace(b"visibility='hidden'",b"visibility='visible'"))
+    def test_other_script_fails(self):
+        self.reject(self.html[:self.offset]+b"<script>alert(1)</script>"+self.html[self.offset:])
+    def test_duplicate_provider_insertion_fails(self):
+        self.reject(self.injected.replace(self.script,self.script*2))
+    def test_wrong_position_fails(self):
+        self.reject(self.script+self.html)
+    def test_extra_markup_fails(self):
+        self.reject(self.injected.replace(b"</body>",b"<div>extra</div></body>"))
+    def test_mismatched_ray_rejected(self):
+        self.reject(self.injected.replace(b"?ray=0123456789abcdef",b"?ray=0123456789abcdee"))
+    def test_non_html_is_always_exact(self):
+        self.assertEqual(self.verify(self.html,"/sitemap.xml"),"exact")
+        self.reject(self.injected,"/sitemap.xml")
+    def test_invalid_base64_rejected(self):
+        self.reject(self.injected.replace(base64.b64encode(b"1798475040"),b"AAAAAAAAAAAAA"))
+    def test_prepared_bytes_must_match_manifest(self):
+        with self.assertRaisesRegex(RuntimeError,"Prepared asset hash mismatch"):
+            edge_integrity.verify_asset("/","/index.html",self.html,self.html,"0"*64)
 
 class ReleaseTests(unittest.TestCase):
     def setUp(self):
